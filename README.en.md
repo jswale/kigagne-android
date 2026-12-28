@@ -14,6 +14,8 @@ Android score counter for board and card games (Kotlin, Jetpack Compose, Android
 
 **[Download the APK](https://github.com/jswale/kigagne-android/releases/latest/download/Kigagne.apk)** (latest version, Android 8 or later). Android asks you to allow installation from your browser.
 
+Kigagne does not connect to the Internet, so it cannot tell you about new versions. To be notified, install [Obtainium](https://github.com/ImranR98/Obtainium), then add the address `https://github.com/jswale/kigagne-android` to it: it watches the published versions and offers to install them. Updates keep your games.
+
 - Free counter or scoring by rounds, with editable history, undo, player order and colors.
 - Known games, with their scoring: Skyjo, Sushi Go!, Skull King, Wizard, Belote (and Coinche), French tarot, 6 nimmt! / Take 5, Flip 7, Flip 7 Vengeance, Odin, Pili Pili, Uno, Hearts, Yahtzee, Mölkky, 10,000, Darts 301 / 501, 7 Wonders, Rummikub.
 - Variants specific to each game, in the game options.

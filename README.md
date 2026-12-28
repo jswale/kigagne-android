@@ -14,6 +14,8 @@ Compteur de points Android pour jeux de société (Kotlin, Jetpack Compose, Andr
 
 **[Télécharger l’APK](https://github.com/jswale/kigagne-android/releases/latest/download/Kigagne.apk)** (dernière version, Android 8 ou plus). Android demande d’autoriser l’installation depuis le navigateur.
 
+Kigagne ne se connecte pas à Internet et ne signale donc pas les nouvelles versions. Pour être prévenu, installez [Obtainium](https://github.com/ImranR98/Obtainium), puis ajoutez-y l’adresse `https://github.com/jswale/kigagne-android` : il surveille les versions publiées et propose leur installation. Les mises à jour conservent vos parties.
+
 - Compteur libre ou par manches, avec historique modifiable, annulation, ordre et couleurs des joueurs.
 - Jeux connus, avec leur calcul : Skyjo, Sushi Go!, Skull King, Wizard, Belote (et coinche), Tarot, 6 qui prend !, Flip 7, Flip 7 Vengeance, Odin, Pili Pili, Uno, Dame de pique, Yams, Mölkky, 10 000, Fléchettes 301 / 501, 7 Wonders, Rummikub.
 - Variantes propres à chaque jeu, dans les options de la partie.
