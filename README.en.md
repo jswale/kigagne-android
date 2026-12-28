@@ -23,11 +23,9 @@ Android score counter for board and card games (Kotlin, Jetpack Compose, Android
 
 ## Screenshots
 
-The screenshots show the app in French; it is also available in English.
-
 <table>
-<tr><td align="center"><img src="docs/accueil.png" width="240" alt="List of games with their scores"><br>Home</td><td align="center"><img src="docs/jeux.png" width="240" alt="Choosing the game when starting a new one"><br>Known games</td><td align="center"><img src="docs/podium.png" width="240" alt="Flip 7 game in the podium style"><br>Podium style</td></tr>
-<tr><td align="center"><img src="docs/bandes.png" width="240" alt="Skyjo game with eight players in color bands"><br>Color bands style</td><td align="center"><img src="docs/nuit.png" width="240" alt="Flip 7 game in the night style"><br>Night style</td><td align="center"><img src="docs/feuille.png" width="240" alt="Flip 7 game as a score sheet"><br>Score sheet style</td></tr>
+<tr><td align="center"><img src="docs/en/accueil.png" width="240" alt="List of games with their scores"><br>Home</td><td align="center"><img src="docs/en/jeux.png" width="240" alt="Choosing the game when starting a new one"><br>Known games</td><td align="center"><img src="docs/en/podium.png" width="240" alt="Flip 7 game in the podium style"><br>Podium style</td></tr>
+<tr><td align="center"><img src="docs/en/bandes.png" width="240" alt="Skyjo game with eight players in color bands"><br>Color bands style</td><td align="center"><img src="docs/en/nuit.png" width="240" alt="Flip 7 game in the night style"><br>Night style</td><td align="center"><img src="docs/en/feuille.png" width="240" alt="Flip 7 game as a score sheet"><br>Score sheet style</td></tr>
 </table>
 
 ## Building
