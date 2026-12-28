@@ -2,6 +2,8 @@
 
 # Kigagne — compteur de points Android
 
+**Français** · [English](README.en.md)
+
 [![Version](https://img.shields.io/github/v/release/jswale/kigagne-android?label=version&color=4338CA)](https://github.com/jswale/kigagne-android/releases/latest)
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin 2.2](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)
