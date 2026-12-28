@@ -1,3 +1,5 @@
+<img src="docs/icone.svg" width="96" alt="Icône de Kigagne">
+
 # Kigagne — compteur de points Android
 
 [![Version](https://img.shields.io/github/v/release/jswale/kigagne-android?label=version&color=4338CA)](https://github.com/jswale/kigagne-android/releases/latest)
