@@ -4,6 +4,7 @@
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin 2.2](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-43A047)](LICENSE)
 
 Compteur de points Android pour jeux de société (Kotlin, Jetpack Compose, Android 8+). Données locales, sans compte ni réseau.
 
@@ -31,3 +32,7 @@ SDK Android 36 et Java 17 ou 21. `local.properties` contient le chemin du SDK et
 La version release est signée avec la clé de debug locale : créer une vraie clé avant toute publication.
 
 Ajouter un jeu connu : une entrée dans `GAMES` (`Games.kt`), ses textes dans `values/strings.xml` et `values-fr/strings.xml`, un test dans `ScoreTest.kt`.
+
+## Licence
+
+[MIT](LICENSE). Les noms des jeux appartiennent à leurs éditeurs.
