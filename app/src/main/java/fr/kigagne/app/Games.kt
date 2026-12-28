@@ -23,6 +23,8 @@ class Field(
     val numbers: List<Int> = emptyList(),
     /** Labels of a CHOICE. */
     val options: List<Int> = emptyList(),
+    /** The [options] of a CHOICE come before its [numbers]. */
+    val optionsFirst: Boolean = false,
     /** The field only exists with this number of players. */
     val onlyWith: Int? = null,
     /** Picture of a STEP. */
@@ -57,6 +59,8 @@ class GameDef(
     val fields: List<Field>,
     val lowestWins: Boolean = false,
     val target: Int? = null,
+    /** Points of every player at the beginning. */
+    val start: Int = 0,
     /** Number of rounds for a number of players, null when the game has no fixed length. */
     val rounds: (Int) -> Int? = { null },
     val players: IntRange = 1..MAX_PLAYERS,
@@ -240,7 +244,88 @@ val GAMES: List<GameDef> = listOf(
             upper + (if (upper >= 63) 35 else 0) + v[6] + v[7] + v[8] * 25 + v[9] * 30 + v[10] * 40 + v[11] * (50 + 100 * v[13]) + v[12]
         },
     ),
+    GameDef(
+        "molkky", R.string.g_molkky, R.string.h_molkky, R.drawable.g_molkky,
+        // a throw not made yet is not a miss
+        listOf(Field(R.string.f_throw, Kind.CHOICE, options = listOf(R.string.o_not_yet, R.string.o_miss), numbers = (1..12).toList(), optionsFirst = true)),
+        target = 50,
+    ) { i, rounds -> molkkyPoints(i, rounds, 50) },
+    GameDef(
+        "tenthousand", R.string.g_tenthousand, R.string.h_tenthousand, R.drawable.g_tenthousand, listOf(number(R.string.f_turn)),
+        target = 10_000,
+    ) { i, rounds -> tenThousand(i, rounds, Variants(), 10_000) },
+    GameDef(
+        "darts", R.string.g_darts, R.string.h_darts, R.drawable.g_darts, listOf(Field(R.string.f_darts, Kind.NUMBER, max = 180)),
+        lowestWins = true, start = 501,
+    ) { i, rounds -> darts(i, rounds, 501, doubleOut = true) },
+    GameDef(
+        "sevenwonders", R.string.g_sevenwonders, R.string.h_sevenwonders, R.drawable.g_sevenwonders,
+        listOf(
+            Field(R.string.f_military, Kind.NUMBER, max = 99, min = -99), Field(R.string.f_coins, Kind.NUMBER, max = 999),
+            Field(R.string.f_wonder, Kind.NUMBER, max = 99), Field(R.string.f_civil, Kind.NUMBER, max = 99),
+            Field(R.string.f_trade, Kind.NUMBER, max = 99), Field(R.string.f_guilds, Kind.NUMBER, max = 99),
+            step(R.string.f_tablets, 9), step(R.string.f_compasses, 9), step(R.string.f_gears, 9), step(R.string.f_any_symbol, 5),
+        ),
+        rounds = { 1 }, players = 2..7,
+        points = perPlayer { _, v -> v[0] + v[1] / 3 + v[2] + v[3] + v[4] + v[5] + science(v[6], v[7], v[8], v[9]) },
+    ),
+    GameDef(
+        "rummikub", R.string.g_rummikub, R.string.h_rummikub, R.drawable.g_rummikub,
+        listOf(number(R.string.f_tiles_left), Field(R.string.f_winner, Kind.ONE)),
+    ) { i, rounds ->
+        // when nobody can play any more, the winner still has tiles: only the difference counts
+        val best = rounds[i].values.find { it[1] == 1 }?.get(0) ?: 0
+        val lost = rounds[i].mapValues { (_, v) -> if (v[1] == 1) 0 else (v[0] - best).coerceAtLeast(0) }
+        rounds[i].mapValues { (id, v) -> if (v[1] == 1) lost.values.sum() else -lost.getValue(id) }
+    },
 )
+
+/** Points of round [index] when they depend on the total before it: the rounds are replayed from [start]. */
+private fun replay(index: Int, rounds: List<Round>, start: Int, play: (total: Int, value: Int) -> Int): Map<String, Int> =
+    rounds[index].mapValues { (id, _) ->
+        var before = start
+        var total = start
+        for (round in rounds.take(index + 1)) {
+            before = total
+            total = play(total, round[id]?.get(0) ?: 0)
+        }
+        total - before
+    }
+
+/** Total of a player, and whether three misses in a row have put them out. */
+fun molkky(id: String, rounds: List<Round>, target: Int?): Pair<Int, Boolean> {
+    var total = 0
+    var misses = 0
+    for (round in rounds) {
+        val thrown = round[id]?.get(0) ?: 0
+        if (thrown == 0 || total == target) continue
+        misses = if (thrown == 1) misses + 1 else 0
+        if (misses == 3) return 0 to true
+        if (thrown > 1) total += thrown - 1
+        if (target != null && total > target) total = target / 2
+    }
+    return total to false
+}
+
+fun molkkyPoints(index: Int, rounds: List<Round>, target: Int?): Map<String, Int> =
+    rounds[index].mapValues { (id, _) -> molkky(id, rounds.take(index + 1), target).first - molkky(id, rounds.take(index), target).first }
+
+fun tenThousand(index: Int, rounds: List<Round>, variants: Variants, target: Int?): Map<String, Int> = replay(index, rounds, 0) { total, turn ->
+    when {
+        total == 0 && turn < variants.entry -> 0
+        variants.exact && target != null && total + turn > target -> total
+        else -> total + turn
+    }
+}
+
+fun darts(index: Int, rounds: List<Round>, start: Int, doubleOut: Boolean): Map<String, Int> = replay(index, rounds, start) { left, turn ->
+    if (left - turn < 0 || (doubleOut && left - turn == 1)) left else left - turn
+}
+
+/** Same symbols squared, 7 points per set of three. The symbols of any kind go where they are worth the most. */
+fun science(tablets: Int, compasses: Int, gears: Int, any: Int): Int =
+    if (any == 0) tablets * tablets + compasses * compasses + gears * gears + 7 * minOf(tablets, compasses, gears)
+    else maxOf(science(tablets + 1, compasses, gears, any - 1), science(tablets, compasses + 1, gears, any - 1), science(tablets, compasses, gears + 1, any - 1))
 
 /** Players with the most maki rolls of a Sushi Go! round. */
 fun mostMaki(round: Round): Set<String> {

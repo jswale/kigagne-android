@@ -98,8 +98,10 @@ fun RoundScreen(game: Game, index: Int, playerId: String, back: () -> Unit) {
             }
             Kind.CHOICE -> Column(Modifier.padding(top = 4.dp)) {
                 Text(label)
+                val numbers = field.numbers.map { "$it" }
+                val options = field.options.map { stringResource(it) }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    (field.numbers.map { "$it" } + field.options.map { stringResource(it) }).forEachIndexed { i, option ->
+                    (if (field.optionsFirst) options + numbers else numbers + options).forEachIndexed { i, option ->
                         FilterChip(value == i, { set(player, f, i) }, { Text(option) })
                     }
                 }
@@ -213,6 +215,10 @@ fun RoundScreen(game: Game, index: Int, playerId: String, back: () -> Unit) {
                         Text(signed(points[player.id] ?: 0), color = textOn(color), style = MaterialTheme.typography.titleLarge)
                     }
                     Column(Modifier.padding(16.dp, 12.dp), Arrangement.spacedBy(4.dp)) {
+                        if (game.copy(rounds = game.rounds.take(index)).isOut(player.id)) {
+                            Text(stringResource(R.string.out_hint))
+                            return@Column
+                        }
                         val pictures = if (grid && def.byPlayer) own.filter { def.fields[it].image != null } else emptyList()
                         pictures.chunked(2).forEach { pair ->
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

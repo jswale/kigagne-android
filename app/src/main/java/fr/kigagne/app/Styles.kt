@@ -28,6 +28,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
@@ -84,7 +85,7 @@ fun readable(color: Color, background: Color): Color {
 }
 
 /** How far [score] is on the way to the target, null without a target. */
-private fun Game.share(score: Int): Float? = target?.takeIf { it > 0 }?.let { (score.toFloat() / it).coerceIn(0f, 1f) }
+private fun Game.share(score: Int): Float? = if (mode == "darts") 1 - score.toFloat() / start.coerceAtLeast(1) else target?.takeIf { it > 0 }?.let { (score.toFloat() / it).coerceIn(0f, 1f) }
 
 @Composable
 fun PlayerName(game: Game, player: Player, leads: Boolean, modifier: Modifier = Modifier, textAlign: TextAlign? = null) {
@@ -92,6 +93,7 @@ fun PlayerName(game: Game, player: Player, leads: Boolean, modifier: Modifier = 
         if (player.id == game.firstPlayerId) Icon(Icons.Default.Star, stringResource(R.string.first_player), Modifier.padding(end = 6.dp).size(20.dp))
         FittedName(player.name, Modifier.weight(1f, fill = false), textAlign = textAlign)
         if (leads) Text("👑", Modifier.padding(start = 6.dp).clearAndSetSemantics {})
+        if (game.isOut(player.id)) Icon(Icons.Default.Close, stringResource(R.string.out), Modifier.padding(start = 6.dp).size(20.dp))
     }
 }
 
@@ -285,6 +287,7 @@ fun ScoreTable(
             Line("") { p, modifier ->
                 Column(modifier.clickable { edit(p) }.height(114.dp).padding(horizontal = 4.dp), Arrangement.Bottom, Alignment.CenterHorizontally) {
                     if (p in leaders) Text("👑", Modifier.clearAndSetSemantics {})
+                    if (game.isOut(p.id)) Icon(Icons.Default.Close, stringResource(R.string.out), Modifier.size(18.dp))
                     if (p.id == game.firstPlayerId) Icon(Icons.Default.Star, stringResource(R.string.first_player), Modifier.size(18.dp))
                     Text(
                         p.name, color = readable(playerColor(p.color), background), maxLines = 1, overflow = TextOverflow.Ellipsis,

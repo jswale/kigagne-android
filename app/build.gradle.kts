@@ -12,8 +12,8 @@ android {
         applicationId = "fr.kigagne.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 19
-        versionName = "1.16"
+        versionCode = 21
+        versionName = "1.18"
     }
     buildTypes {
         release {

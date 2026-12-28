@@ -547,9 +547,25 @@ fun OptionsScreen(game: Game, back: () -> Unit) {
                 "wizard" -> Variant(R.string.v_uneven_bids, R.string.v_uneven_bids_hint, variants.unevenBids) {
                     edited = edited.copy(variants = variants.copy(unevenBids = it))
                 }
+                "tenthousand" -> Variant(R.string.v_exact, R.string.v_exact_hint, variants.exact) {
+                    edited = edited.copy(variants = variants.copy(exact = it))
+                }
+                "darts" -> Variant(R.string.v_double_out, R.string.v_double_out_hint, variants.doubleOut) {
+                    edited = edited.copy(variants = variants.copy(doubleOut = it))
+                }
                 // the rounds already played have no bid
                 "belote" -> Variant(R.string.v_coinche, if (game.rounds.isEmpty()) R.string.v_coinche_hint else R.string.v_deal_locked, variants.coinche, game.rounds.isEmpty()) {
                     edited = edited.copy(variants = variants.copy(coinche = it), target = if (it) 2000 else game.def?.target)
+                }
+            }
+            if (game.mode == "darts") {
+                Text(stringResource(R.string.start_points), Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.labelLarge)
+                Segmented(listOf(301, 501, 701).map { it to "$it" }, edited.start) { edited = edited.copy(start = it) }
+            }
+            if (game.mode == "tenthousand") {
+                Text(stringResource(R.string.v_entry), Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.labelLarge)
+                Segmented(listOf(0 to stringResource(R.string.o_none), 500 to "500", 750 to "750", 1000 to "1000"), variants.entry) {
+                    edited = edited.copy(variants = variants.copy(entry = it))
                 }
             }
             if (game.mode == "skullking") SkullKingVariants(edited.variants, game.rounds.isEmpty()) { edited = edited.copy(variants = it) }

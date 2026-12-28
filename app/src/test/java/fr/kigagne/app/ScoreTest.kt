@@ -135,6 +135,62 @@ class ScoreTest {
         }
     }
 
+    /** One round per value, for a single player. */
+    private fun turns(vararg values: Int) = values.map { mapOf("a" to listOf(it)) }
+
+    @Test fun molkky() {
+        fun total(vararg v: Int) = molkky("a", turns(*v), 50)
+        assertEquals(23 to false, total(13, 12)) // 12 + 11
+        assertEquals(50 to false, total(13, 13, 13, 13, 3, 5)) // 50, the last throw does not exist any more
+        assertEquals(25 to false, total(13, 13, 13, 13, 4))
+        assertEquals(12 to false, total(1, 1, 13, 1, 0, 1)) // a throw not made yet is not a miss
+        assertEquals(0 to true, total(13, 1, 0, 1, 1, 13))
+        val two = listOf(Player("A", 0, "a"), Player("B", 1, "b"))
+        val game = Game(mode = "molkky", target = 50, players = two, rounds = List(3) { mapOf("a" to listOf(1), "b" to listOf(0)) })
+        assertTrue(game.isFinished())
+        assertEquals(listOf("b"), game.leaders().map { it.id })
+        assertFalse(game.copy(rounds = game.rounds.drop(1)).isOver())
+        assertEquals(mapOf("a" to -12), points("molkky", *turns(13, 1, 1, 1).toTypedArray()))
+    }
+
+    @Test fun tenThousand() {
+        fun total(variants: Variants, vararg v: Int) =
+            Game(mode = "tenthousand", target = 10_000, variants = variants, players = listOf(Player("A", 0, "a")), rounds = turns(*v)).scores()["a"]
+        assertEquals(550, total(Variants(), 450, 500, 50))
+        assertEquals(1000, total(Variants(entry = 0), 450, 500, 50))
+        assertEquals(10_100, total(Variants(), 9900, 200))
+        assertEquals(10_000, total(Variants(exact = true), 9900, 200, 100, 50))
+    }
+
+    @Test fun darts() {
+        fun game(doubleOut: Boolean, vararg v: Int) =
+            newGame("", GAMES.first { it.id == "darts" }, Game()).copy(variants = Variants(doubleOut = doubleOut), players = listOf(Player("A", 0, "a")), rounds = turns(*v))
+        assertEquals(501, game(true).scores()["a"])
+        assertEquals(21, game(true, 180, 180, 120, 60, 20).scores()["a"])
+        assertEquals(1, game(false, 180, 180, 120, 60, 20).scores()["a"])
+        assertFalse(game(true, 180, 180, 120).isOver())
+        assertTrue(game(true, 180, 180, 120, 21).isFinished())
+    }
+
+    @Test fun sevenWonders() {
+        assertEquals(18, science(3, 1, 1, 0))
+        assertEquals(10, science(1, 1, 0, 1)) // 3 + 7 rather than 5
+        assertEquals(16, science(3, 0, 0, 1))
+        assertEquals(mapOf("a" to 6 + 2 + 7 + 10), points("sevenwonders", mapOf("a" to listOf(6, 8, 7, 0, 0, 0, 1, 1, 1, 0))))
+        val row = listOf(0, 0, 0, 3, 0, 0, 0, 0, 0, 0)
+        val game = Game(
+            mode = "sevenwonders", players = listOf(Player("A", 0, "a"), Player("B", 1, "b")),
+            rounds = listOf(mapOf("a" to row, "b" to row.toMutableList().also { it[1] = 2 })),
+        )
+        assertEquals(listOf("b"), game.leaders().map { it.id })
+    }
+
+    @Test fun rummikub() {
+        fun round(vararg v: List<Int>) = v.withIndex().associate { (i, values) -> "abc"[i].toString() to values }
+        assertEquals(mapOf("a" to 41, "b" to -11, "c" to -30), points("rummikub", round(listOf(0, 1), listOf(11, 0), listOf(30, 0))))
+        assertEquals(mapOf("a" to 31, "b" to -6, "c" to -25), points("rummikub", round(listOf(5, 1), listOf(11, 0), listOf(30, 0))))
+    }
+
     @Test fun moreYams() {
         fun score(yams: Int, more: Int) = points("yams", mapOf("a" to List(11) { 0 } + listOf(yams, 0, more)))["a"]
         assertEquals(250, score(1, 2))

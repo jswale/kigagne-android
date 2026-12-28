@@ -66,6 +66,12 @@ data class Variants(
     /** Skull King: same potential for everybody: all of it, half of it if the bid is missed by one, or nothing. */
     val rascal: Boolean = false,
     val deal: Deal = Deal.CLASSIC,
+    /** 10,000: points needed in a single turn to start scoring. */
+    val entry: Int = 500,
+    /** 10,000: the target must be reached exactly. */
+    val exact: Boolean = false,
+    /** Darts: the last one must be a double. */
+    val doubleOut: Boolean = true,
 )
 
 /** Cards dealt in each round of Skull King. */
@@ -121,6 +127,7 @@ fun newGame(name: String, def: GameDef?, defaults: Game): Game {
         lowestWins = if (known) def.lowestWins else defaults.lowestWins,
         target = if (known) def.target else defaults.target,
         countRounds = def == null && defaults.countRounds,
+        start = def?.start ?: 0,
     )
 }
 
@@ -137,6 +144,9 @@ fun Game.points(index: Int, rounds: List<Round>): Map<String, Int> =
         mode == "belote" && variants.coinche -> coinche(rounds[index])
         mode == "flip7v" -> flip7Vengeance(rounds[index], variants.brutal)
         mode == "uno" && variants.keepPoints -> rounds[index].mapValues { (_, v) -> if (v[1] == 1) 0 else v[0] }
+        mode == "molkky" -> molkkyPoints(index, rounds, target)
+        mode == "tenthousand" -> tenThousand(index, rounds, variants, target)
+        mode == "darts" -> darts(index, rounds, start, variants.doubleOut)
         else -> def?.points(index, rounds).orEmpty()
     }
 
@@ -195,21 +205,34 @@ fun Game.leaders(): List<Player> {
     return tied.filter { (ties[it.id] ?: 0) == most }
 }
 
-/** What decides between equal scores, the most wins: the puddings, at the end of Sushi Go!. */
-private fun Game.tieBreak(): Map<String, Int> =
-    if (mode != "sushigo" || rounds.size < 3) emptyMap()
-    else players.associate { p -> p.id to rounds.sumOf { it[p.id]?.get(10) ?: 0 } }
+/** Out of a Mölkky game. */
+fun Game.isOut(id: String): Boolean = mode == "molkky" && molkky(id, rounds, target).second
+
+/** What decides between equal scores, the most wins. */
+private fun Game.tieBreak(): Map<String, Int> = when {
+    // the puddings, at the end
+    mode == "sushigo" && rounds.size >= 3 -> players.associate { p -> p.id to rounds.sumOf { it[p.id]?.get(10) ?: 0 } }
+    // the coins
+    mode == "sevenwonders" && rounds.isNotEmpty() -> players.associate { p -> p.id to (rounds[0][p.id]?.get(1) ?: 0) }
+    mode == "molkky" -> players.associate { p -> p.id to if (isOut(p.id)) 0 else 1 }
+    else -> emptyMap()
+}
 
 fun Game.maxRounds(): Int? = if (mode == "skullking") variants.deal.cards.size else def?.rounds?.invoke(players.size) ?: roundLimit.takeIf { mode == "rounds" }
 
 fun Game.isOver(): Boolean {
     if (players.isEmpty() || (entries.isEmpty() && rounds.isEmpty())) return false
+    if (mode == "darts") return 0 in scores().values
+    if (mode == "molkky" && players.count { !isOut(it.id) } <= (if (players.size > 1) 1 else 0)) return true
     val target = target
     return (target != null && scores().values.any { it >= target }) || maxRounds()?.let { rounds.size >= it } == true
 }
 
+/** The target cannot be exceeded: nothing can be played after it. */
+private val Game.endsExactly get() = mode == "molkky" || mode == "darts" || (mode == "tenthousand" && variants.exact)
+
 /** No more round to play. A tie after reaching the target can still be broken by another round. */
-fun Game.isFinished(): Boolean = isOver() && (leaders().size == 1 || maxRounds()?.let { rounds.size >= it } == true)
+fun Game.isFinished(): Boolean = isOver() && (leaders().size == 1 || endsExactly || maxRounds()?.let { rounds.size >= it } == true)
 
 /** A round can be entered: known game, right number of players, not finished. */
 val Game.isPlaying: Boolean get() = def?.let { players.size in it.players } == true && !isFinished()
