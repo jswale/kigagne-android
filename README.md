@@ -14,7 +14,7 @@ Compteur de points Android pour jeux de société (Kotlin, Jetpack Compose, Andr
 
 **[Télécharger l’APK](https://github.com/jswale/kigagne-android/releases/latest/download/Kigagne.apk)** (dernière version, Android 8 ou plus). Android demande d’autoriser l’installation depuis le navigateur.
 
-Kigagne ne se connecte pas à Internet et ne signale donc pas les nouvelles versions. Pour être prévenu, installez [Obtainium](https://github.com/ImranR98/Obtainium), puis ajoutez-y l’adresse `https://github.com/jswale/kigagne-android` : il surveille les versions publiées et propose leur installation. Les mises à jour conservent vos parties.
+Kigagne ne se connecte pas à Internet et ne signale donc pas les nouvelles versions. Pour être prévenu, installez [Obtainium](https://github.com/ImranR98/Obtainium), puis ajoutez-y l’adresse `https://github.com/jswale/kigagne-android` : il surveille les versions publiées et propose leur installation. Les mises à jour conservent vos parties, sauf le passage de la 1.19 ou d’une version plus ancienne à la 1.20, qui demande [un export et une réinstallation](https://github.com/jswale/kigagne-android/releases/tag/1.20).
 
 - Compteur libre ou par manches, avec historique modifiable, annulation, ordre et couleurs des joueurs.
 - Jeux connus, avec leur calcul : Skyjo, Sushi Go!, Skull King, Wizard, Belote (et coinche), Tarot, 6 qui prend !, Flip 7, Flip 7 Vengeance, Odin, Pili Pili, Uno, Dame de pique, Yams, Mölkky, 10 000, Fléchettes 301 / 501, 7 Wonders, Rummikub.
@@ -37,7 +37,15 @@ SDK Android 36 et Java 17 ou 21. `local.properties` contient le chemin du SDK et
 - `gradlew.bat testDebugUnitTest` : tests des calculs de score
 - `gradlew.bat assembleRelease` : APK dans `app/build/outputs/apk/release/`
 
-La version release est signée avec la clé de debug locale : créer une vraie clé avant toute publication.
+Pour signer la version release, créer `keystore.properties` à la racine (exclu de Git) :
+
+```properties
+storeFile=C:/Users/vous/.android/ma-cle.jks
+storePassword=…
+keyAlias=mon-alias
+```
+
+Garder une sauvegarde de la clé et de son mot de passe : sans eux, aucune mise à jour ne peut s’installer par-dessus une version existante.
 
 Ajouter un jeu connu : une entrée dans `GAMES` (`Games.kt`), ses textes dans `values/strings.xml` et `values-fr/strings.xml`, un test dans `ScoreTest.kt`.
 

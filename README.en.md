@@ -14,7 +14,7 @@ Android score counter for board and card games (Kotlin, Jetpack Compose, Android
 
 **[Download the APK](https://github.com/jswale/kigagne-android/releases/latest/download/Kigagne.apk)** (latest version, Android 8 or later). Android asks you to allow installation from your browser.
 
-Kigagne does not connect to the Internet, so it cannot tell you about new versions. To be notified, install [Obtainium](https://github.com/ImranR98/Obtainium), then add the address `https://github.com/jswale/kigagne-android` to it: it watches the published versions and offers to install them. Updates keep your games.
+Kigagne does not connect to the Internet, so it cannot tell you about new versions. To be notified, install [Obtainium](https://github.com/ImranR98/Obtainium), then add the address `https://github.com/jswale/kigagne-android` to it: it watches the published versions and offers to install them. Updates keep your games, except when moving from 1.19 or earlier to 1.20, which requires [an export and a reinstall](https://github.com/jswale/kigagne-android/releases/tag/1.20).
 
 - Free counter or scoring by rounds, with editable history, undo, player order and colors.
 - Known games, with their scoring: Skyjo, Sushi Go!, Skull King, Wizard, Belote (and Coinche), French tarot, 6 nimmt! / Take 5, Flip 7, Flip 7 Vengeance, Odin, Pili Pili, Uno, Hearts, Yahtzee, Mölkky, 10,000, Darts 301 / 501, 7 Wonders, Rummikub.
@@ -37,7 +37,15 @@ Android SDK 36 and Java 17 or 21. `local.properties` holds the SDK path and is e
 - `gradlew.bat testDebugUnitTest`: score calculation tests
 - `gradlew.bat assembleRelease`: APK in `app/build/outputs/apk/release/`
 
-The release build is signed with the local debug key: create a real key before publishing.
+To sign the release build, create `keystore.properties` at the project root (excluded from Git):
+
+```properties
+storeFile=C:/Users/you/.android/my-key.jks
+storePassword=…
+keyAlias=my-alias
+```
+
+Keep a backup of the key and its password: without them, no update can be installed over an existing version.
 
 To add a known game: an entry in `GAMES` (`Games.kt`), its texts in `values/strings.xml` and `values-fr/strings.xml`, a test in `ScoreTest.kt`.
 
