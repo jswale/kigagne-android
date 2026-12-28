@@ -1,0 +1,14 @@
+.gradle/
+.kotlin/
+.idea/
+build/
+local.properties
+*.jks
+*.apk
+*.aab
+*.keystore
+keystore.properties
+*.log
+*.hprof
+*.iml
+/propositions-logos.png

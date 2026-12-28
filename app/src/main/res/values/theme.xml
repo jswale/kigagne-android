@@ -1,0 +1,8 @@
+<resources>
+    <!-- same as the Material surface color, visible at startup and behind the system bars -->
+    <color name="window_background">#F3F2FB</color>
+    <color name="logo_background">#5B3DF5</color>
+    <style name="Theme.Kigagne" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+</resources>
