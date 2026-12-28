@@ -17,15 +17,16 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         Store.load(File(filesDir, "kigagne.json"))
-        applyTheme(Store.data.settings.theme)
+        applyTheme(Store.data.settings)
     }
 }
 
-fun applyTheme(mode: ThemeMode) = AppCompatDelegate.setDefaultNightMode(
-    when (mode) {
-        ThemeMode.SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-        ThemeMode.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
-        ThemeMode.DARK -> AppCompatDelegate.MODE_NIGHT_YES
+fun applyTheme(settings: Settings) = AppCompatDelegate.setDefaultNightMode(
+    when {
+        settings.style.dark -> AppCompatDelegate.MODE_NIGHT_YES
+        settings.theme == ThemeMode.SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+        settings.theme == ThemeMode.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
+        else -> AppCompatDelegate.MODE_NIGHT_YES
     }
 )
 

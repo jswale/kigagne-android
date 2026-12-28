@@ -84,13 +84,18 @@ enum class Deal(val cards: List<Int>) {
 data class Template(val name: String, val game: Game, val id: String = newId())
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+/** Look of the home and game screens. A [dark] one ignores the light theme. */
+enum class Style(val dark: Boolean = false) { CLASSIC, PODIUM, BANDS(true), NIGHT(true), SHEET }
 enum class Order { MANUAL, BEST, LOWEST }
 enum class Summary { HIGHEST, LOWEST, TOTAL }
 
 @Serializable
 data class Settings(
     val theme: ThemeMode = ThemeMode.SYSTEM,
+    val style: Style = Style.CLASSIC,
     val keepScreenOn: Boolean = true,
+    /** Classic style only. */
     val grid: Boolean = false,
     val order: Order = Order.MANUAL,
     val summary: Set<Summary> = emptySet(),

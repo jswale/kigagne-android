@@ -269,4 +269,22 @@
     <string name="v_brutal">Brutal mode</string>
     <string name="v_brutal_hint">A round can go below 0, busted players can receive minus cards, and a Flip 7 gives 15 points or takes them off another player.</string>
     <string name="h_flip7v_brutal">Brutal mode: the minus cards count even below 0 and for busted players. Seven number cards give 15 points, unless another player loses them.</string>
+    <string name="time_up">Time is up!</string>
+    <string name="silent">Silent (vibration only)</string>
+    <string name="style">Display style</string>
+    <string name="style_classic">Classic</string>
+    <string name="style_classic_hint">Colored cards, as a list or a grid</string>
+    <string name="style_podium">Podium</string>
+    <string name="style_podium_hint">The leader in large, the others below</string>
+    <string name="style_bands">Color bands</string>
+    <string name="style_bands_hint">Full screen, readable from afar. Always dark</string>
+    <string name="style_night">Night</string>
+    <string name="style_night_hint">Black, with rings up to the target. Always dark</string>
+    <string name="style_sheet">Score sheet</string>
+    <string name="style_sheet_hint">All the rounds in a table</string>
+    <string name="level">Level</string>
+    <string name="points_to_win">%1$d more to win</string>
+    <string name="ends_at">The game ends at %1$d</string>
+    <string name="leads_by">Ahead by %1$d</string>
+    <string name="resume_game">Resume the game</string>
 </resources>

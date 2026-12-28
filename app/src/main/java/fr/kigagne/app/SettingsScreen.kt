@@ -58,17 +58,18 @@ fun SettingsScreen(back: () -> Unit) {
                     AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(it))
                 }
             }
+            Section(stringResource(R.string.style), R.drawable.ic_palette) { StylePicker() }
             Section(stringResource(R.string.appearance), R.drawable.ic_light) {
-                Segmented(
+                if (!s.style.dark) Segmented(
                     listOf(
                         ThemeMode.SYSTEM to stringResource(R.string.system),
                         ThemeMode.LIGHT to stringResource(R.string.light),
                         ThemeMode.DARK to stringResource(R.string.dark),
                     ), s.theme, listOf(R.drawable.ic_system, R.drawable.ic_light, R.drawable.ic_dark),
-                ) { theme -> Store.settings { it.copy(theme = theme) }; applyTheme(theme) }
+                ) { theme -> Store.settings { it.copy(theme = theme) }; applyTheme(Store.data.settings) }
                 SwitchRow(stringResource(R.string.keep_on), s.keepScreenOn) { on -> Store.settings { it.copy(keepScreenOn = on) } }
             }
-            Section(stringResource(R.string.layout), R.drawable.ic_grid) {
+            if (s.style == Style.CLASSIC) Section(stringResource(R.string.layout), R.drawable.ic_grid) {
                 Segmented(listOf(false to stringResource(R.string.list), true to stringResource(R.string.grid)), s.grid, listOf(R.drawable.ic_list, R.drawable.ic_grid)) { grid ->
                     Store.settings { it.copy(grid = grid) }
                 }

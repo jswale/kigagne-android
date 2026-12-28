@@ -2,6 +2,7 @@ package fr.kigagne.app
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -48,6 +49,35 @@ private val KigagneTypography = Typography().run {
     )
 }
 
+/** The new styles keep the color for the players: their buttons are black or white. */
+private fun ColorScheme.neutral(dark: Boolean) = if (dark) copy(
+    primary = Color(0xFFF4F4F8), onPrimary = Color(0xFF0A0A0F),
+    primaryContainer = Color(0xFF32313F), onPrimaryContainer = Color(0xFFF4F4F8),
+    secondaryContainer = Color(0xFF32313F), onSecondaryContainer = Color(0xFFF4F4F8),
+) else copy(
+    primary = Color(0xFF17162A), onPrimary = Color.White,
+    primaryContainer = Color(0xFFE4E2ED), onPrimaryContainer = Color(0xFF17162A),
+    secondaryContainer = Color(0xFFE4E2ED), onSecondaryContainer = Color(0xFF17162A),
+)
+
+private fun colors(style: Style, dark: Boolean): ColorScheme {
+    val base = if (dark) Dark else Light
+    val black = Color(0xFF0A0A0F)
+    val card = Color(0xFF17171F)
+    val paper = Color(0xFFF4F4F8)
+    return when {
+        style == Style.CLASSIC -> base
+        style == Style.NIGHT && dark -> base.neutral(true).copy(
+            background = black, surface = black, surfaceContainerLowest = black, surfaceContainerLow = card, surfaceContainer = card,
+            surfaceContainerHigh = card, surfaceContainerHighest = card, outlineVariant = Color(0xFF32313F),
+        )
+        style == Style.SHEET && !dark -> base.neutral(false).copy(
+            background = Color.White, surface = Color.White, surfaceContainerLow = paper, surfaceContainer = paper, surfaceContainerHighest = paper,
+        )
+        else -> base.neutral(dark)
+    }
+}
+
 @Composable
 fun KigagneTheme(content: @Composable () -> Unit) =
-    MaterialTheme(if (isSystemInDarkTheme()) Dark else Light, KigagneShapes, KigagneTypography, content)
+    MaterialTheme(colors(Store.data.settings.style, isSystemInDarkTheme()), KigagneShapes, KigagneTypography, content)

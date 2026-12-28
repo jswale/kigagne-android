@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -167,6 +168,9 @@ private fun Die(result: Int, sides: Int, index: Int, progress: () -> Float) {
 object Timer {
     var remaining by mutableLongStateOf(0L)
     var running by mutableStateOf(false)
+    /** Shown until the player closes it. */
+    var timeUp by mutableStateOf(false)
+    var alarm: Job? = null
     private var endAt = 0L
 
     fun start(millis: Long) {
@@ -177,6 +181,7 @@ object Timer {
 
     fun pause() { running = false }
     fun stop() { running = false; remaining = 0 }
+    fun stopAlarm() { alarm?.cancel(); timeUp = false }
 
     /** Returns true when the time is up. */
     fun tick(): Boolean {
@@ -197,23 +202,34 @@ fun TimerTicker() {
     LaunchedEffect(Timer.running) {
         while (Timer.running) {
             // in its own coroutine: this effect is cancelled as soon as the timer stops running
-            if (Timer.tick()) scope.launch { ring(context) }
+            if (Timer.tick()) {
+                Timer.timeUp = true
+                Timer.alarm = scope.launch { ring(context) }
+            }
             delay(100)
         }
     }
+    if (Timer.timeUp) AlertDialog(
+        onDismissRequest = Timer::stopAlarm,
+        icon = { Icon(painterResource(R.drawable.ic_timer), null) },
+        title = { Text(stringResource(R.string.time_up)) },
+        confirmButton = { Button(Timer::stopAlarm) { Text(stringResource(R.string.stop)) } },
+    )
 }
 
 private suspend fun ring(context: Context) {
-    context.getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 400, 200, 400, 200, 400), -1))
-    if (Store.data.settings.silentTimer) return
-    val tone = try { ToneGenerator(AudioManager.STREAM_ALARM, 90) } catch (_: RuntimeException) { return } // no audio available
+    val vibrator = context.getSystemService(Vibrator::class.java)
+    vibrator?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 400, 200, 400, 200, 400), -1))
+    val tone = try { ToneGenerator(AudioManager.STREAM_ALARM, 90) } catch (_: RuntimeException) { null } // no audio available
     try {
         repeat(3) { // this tone lasts less than a second
-            tone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD)
+            if (!Store.data.settings.silentTimer) tone?.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD)
             delay(1100)
         }
     } finally {
-        tone.release()
+        // also when the player stops the alarm
+        tone?.release()
+        vibrator?.cancel()
     }
 }
 
@@ -247,6 +263,7 @@ private fun TimerDialog(onDismiss: () -> Unit) {
                         Text(stringResource(R.string.start))
                     }
                 }
+                SwitchRow(stringResource(R.string.silent), Store.data.settings.silentTimer) { on -> Store.settings { it.copy(silentTimer = on) } }
             }
         },
         confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.close)) } },

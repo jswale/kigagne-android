@@ -1,5 +1,7 @@
 package fr.kigagne.app
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -123,6 +125,14 @@ class ScoreTest {
         assertEquals(listOf(-5, -5), score(true, low, low.dropLast(1) + 1))
         assertEquals(listOf(36, -5), score(true, finisher.dropLast(1) + 1, low))
         assertEquals(listOf(36, 0), score(false, finisher, low.dropLast(1) + 1))
+    }
+
+    @Test fun playerColorsAreReadable() {
+        for (background in listOf(Color.White, Color.Black, Color(0xFF17171F), Color(0xFFF4F4F8))) for ((_, colors) in PALETTES) for (color in colors) {
+            val text = readable(color, background).luminance() + 0.05f
+            val behind = background.luminance() + 0.05f
+            assertTrue("$color on $background", maxOf(text, behind) / minOf(text, behind) >= 4.5f)
+        }
     }
 
     @Test fun moreYams() {

@@ -64,6 +64,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -189,52 +190,68 @@ fun GameScreen(game: Game, go: (String) -> Unit, back: () -> Unit) {
                 Store.edit(game.id) { g -> g.copy(players = g.players.sortedBy { ids.indexOf(it.id) }) }
             }
         }
-        val ordered = live.ordered(settings.order)
-        val shown = reorder.order?.let { ids -> ordered.sortedBy { ids.indexOf(it.id) } } ?: ordered
+        val style = settings.style
         val hasRounds = game.def != null && game.maxRounds() != 1
+        // with rounds, the podium is always sorted; otherwise its players would move under the finger that adds points
+        val order = if (style == Style.PODIUM && hasRounds && settings.order == Order.MANUAL) Order.BEST else settings.order
+        val ordered = live.ordered(order)
+        val current = if (!playing) -1 else game.rounds.size
+        val open = { player: Player -> dialog = (if (game.def == null) "score/" else "player/") + player.id }
+        if (style == Style.SHEET && hasRounds) {
+            Column(Modifier.padding(padding)) {
+                if (game.isOver()) WinnerCard(game, Modifier.padding(16.dp, 8.dp))
+                ScoreTable(live, ordered, leaders, roundPoints, current, { i, id -> go("round/${game.id}/$i/$id") }, open)
+            }
+            return@Scaffold
+        }
+        val hidden = leaders.singleOrNull().takeIf { style == Style.PODIUM && hasRounds } // already at the top
+        val shown = (reorder.order?.let { ids -> ordered.sortedBy { ids.indexOf(it.id) } } ?: ordered) - setOfNotNull(hidden)
         BoxWithConstraints(Modifier.padding(padding)) {
             // cards shrink, down to a size still easy to tap, when they do not all fit
-            val room = maxHeight - 16.dp - if (game.isOver()) 70.dp else 0.dp
-            val columns = if (settings.grid) ((maxWidth - 22.dp) / 160.dp).toInt().coerceAtLeast(1) else 1
-            val lines = (shown.size + columns - 1) / columns
+            val edge = if (style == Style.BANDS) 0.dp else 16.dp
+            val room = maxHeight - edge - if (game.isOver()) 70.dp else 0.dp
+            val tiles = if (style == Style.CLASSIC) settings.grid else style == Style.NIGHT
+            val columns = if (tiles) ((maxWidth - 22.dp) / 160.dp).toInt().coerceAtLeast(1) else 1
+            val lines = ((shown.size + columns - 1) / columns).coerceAtLeast(1)
             // the +/- buttons or the rounds
             val controls = if (game.def == null || hasRounds) 48.dp else 0.dp
-            val normal = if (settings.grid) 108.dp + controls else if (game.def == null) 80.dp else if (hasRounds) 120.dp else 64.dp
-            val smallest = if (settings.grid) 48.dp + controls else if (game.def == null) 52.dp else if (hasRounds) 88.dp else 48.dp
-            val gap = if ((normal + 10.dp) * lines - 10.dp <= room) 10.dp else 6.dp
-            val height = ((room + gap) / lines - gap).coerceIn(smallest, normal)
+            val normal = when {
+                style == Style.BANDS -> room / lines
+                style == Style.NIGHT -> 200.dp + controls
+                tiles -> 108.dp + controls
+                game.def == null -> 80.dp
+                hasRounds -> 120.dp
+                else -> 64.dp
+            }
+            val smallest = if (tiles) 48.dp + controls else if (game.def == null) 52.dp else if (hasRounds) 88.dp else 48.dp
+            val hero = if (style != Style.PODIUM) 0.dp else (if (hasRounds) 48.dp else 0.dp) + if ((normal + 10.dp) * lines + 270.dp <= room) 210.dp else 120.dp
+            val left = room - if (hero > 0.dp) hero + 10.dp else 0.dp
+            val gap = if (style == Style.BANDS || style == Style.SHEET) 0.dp else if ((normal + 10.dp) * lines - 10.dp <= left) 10.dp else 6.dp
+            val height = ((left + gap) / lines - gap).coerceIn(smallest, maxOf(smallest, normal))
+            val bubbles: @Composable (Player, Color) -> Unit = { player, content ->
+                if (hasRounds) RoundBubbles(live, player, content, roundPoints, current, tiles) { go("round/${game.id}/$it/${player.id}") }
+            }
             LazyVerticalGrid(
-                if (settings.grid) GridCells.Adaptive(150.dp) else GridCells.Fixed(1),
+                if (tiles) GridCells.Adaptive(150.dp) else GridCells.Fixed(1),
                 Modifier.fillMaxSize(), grid,
-                contentPadding = PaddingValues(16.dp, 8.dp),
+                contentPadding = PaddingValues(edge, edge / 2),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(gap),
             ) {
-                if (game.isOver()) item(span = { GridItemSpan(maxLineSpan) }) {
-                    Card(colors = CardDefaults.cardColors(MaterialTheme.colorScheme.tertiaryContainer)) {
-                        Row(Modifier.fillMaxWidth().padding(16.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                "🏆 " + stringResource(R.string.winner, game.leaders().joinToString { it.name }),
-                                Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
-                            )
-                            IconButton({ shareResult(context, game) }) { Icon(Icons.Default.Share, stringResource(R.string.share)) }
-                        }
-                    }
+                if (game.isOver()) item(span = { GridItemSpan(maxLineSpan) }) { WinnerCard(game) }
+                if (hero > 0.dp) item {
+                    PodiumHero(live, leaders, hero, { leaders.singleOrNull()?.let { bubbles(it, textOn(playerColor(it.color))) } }, open)
                 }
                 items(shown, key = { it.id }) { player ->
-                    CounterCard(
-                        game, player, scores.getValue(player.id), player in leaders, settings.grid, height, stacked = height >= 88.dp + controls,
-                        (if (reorder.dragged == player.id) Modifier else Modifier.animateItem()).then(
-                            if (settings.order != Order.MANUAL) Modifier
-                            else reorder.modifier(player.id) { haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
-                        ),
-                        rounds = {
-                            if (hasRounds) RoundBubbles(live, player, roundPoints, playing, settings.grid) {
-                                go("round/${game.id}/$it/${player.id}")
-                            }
-                        },
-                    ) {
-                        dialog = (if (game.def == null) "score/" else "player/") + player.id
-                    }
+                    val modifier = (if (reorder.dragged == player.id) Modifier else Modifier.animateItem()).then(
+                        if (order != Order.MANUAL) Modifier
+                        else reorder.modifier(player.id) { haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
+                    )
+                    val score = scores.getValue(player.id)
+                    if (style == Style.CLASSIC) CounterCard(
+                        game, player, score, player in leaders, tiles, height, stacked = height >= 88.dp + controls, modifier,
+                        rounds = { bubbles(player, textOn(playerColor(player.color))) },
+                    ) { open(player) }
+                    else StyledCard(style, live, player, score, player in leaders, height, modifier, rounds = { bubbles(player, LocalContentColor.current) }) { open(player) }
                 }
             }
         }
@@ -249,6 +266,12 @@ fun GameScreen(game: Game, go: (String) -> Unit, back: () -> Unit) {
         "reset" -> confirm(R.string.reset_q, Game::resetScores)
         "clear" -> confirm(R.string.remove_all_q, Game::removeAllPlayers)
         "first" -> FirstPlayerDialog(game, close)
+        "style" -> AlertDialog(
+            onDismissRequest = close,
+            title = { Text(stringResource(R.string.style)) },
+            text = { Column(Modifier.verticalScroll(rememberScrollState())) { StylePicker() } },
+            confirmButton = { TextButton(close) { Text(stringResource(R.string.close)) } },
+        )
         "template" -> TextDialog(stringResource(R.string.save_template), game.name, close) { name ->
             Store.update { it.copy(templates = it.templates + Template(name, game.restart())) }
         }
@@ -257,6 +280,20 @@ fun GameScreen(game: Game, go: (String) -> Unit, back: () -> Unit) {
     if (dialog == "player/" || (dialog.startsWith("player/") && player != null)) PlayerDialog(game, player, close)
     if (dialog.startsWith("score/") && player != null) {
         ScoreSheet(game, player, scores.getValue(player.id), { dialog = "player/${player.id}" }, close)
+    }
+}
+
+@Composable
+private fun WinnerCard(game: Game, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    Card(modifier, colors = CardDefaults.cardColors(MaterialTheme.colorScheme.tertiaryContainer)) {
+        Row(Modifier.fillMaxWidth().padding(16.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "🏆 " + stringResource(R.string.winner, game.leaders().joinToString { it.name }),
+                Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
+            )
+            IconButton({ shareResult(context, game) }) { Icon(Icons.Default.Share, stringResource(R.string.share)) }
+        }
     }
 }
 
@@ -276,8 +313,9 @@ private fun GameMenu(game: Game, open: (String) -> Unit, go: (String) -> Unit) {
         Item(R.string.share, rememberVectorPainter(Icons.Default.Share), hasPlayers) { shareResult(context, game) }
         Item(R.string.save_template, painterResource(R.drawable.ic_template)) { open("template") }
         Item(R.string.game_options, painterResource(R.drawable.ic_tune)) { go("options/${game.id}") }
+        Item(R.string.style, painterResource(R.drawable.ic_palette)) { open("style") }
         val grid = Store.data.settings.grid
-        Item(if (grid) R.string.show_list else R.string.show_grid, painterResource(if (grid) R.drawable.ic_list else R.drawable.ic_grid)) {
+        if (Store.data.settings.style == Style.CLASSIC) Item(if (grid) R.string.show_list else R.string.show_grid, painterResource(if (grid) R.drawable.ic_list else R.drawable.ic_grid)) {
             Store.settings { it.copy(grid = !grid) }
         }
         HorizontalDivider()
@@ -295,26 +333,6 @@ private fun CounterCard(
 ) {
     val color = playerColor(player.color)
     val content = textOn(color)
-    val add = { delta: Int -> Store.edit(game.id) { it.addPoints(player.id, delta, System.currentTimeMillis(), stepper = true) } }
-
-    @Composable
-    fun Name(modifier: Modifier = Modifier, textAlign: TextAlign? = null) = Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        if (player.id == game.firstPlayerId) Icon(Icons.Default.Star, stringResource(R.string.first_player), Modifier.padding(end = 6.dp).size(20.dp))
-        FittedName(player.name, Modifier.weight(1f, fill = false), textAlign = textAlign)
-        if (leads) Text("👑", Modifier.padding(start = 6.dp).clearAndSetSemantics {})
-    }
-
-    @Composable
-    fun Step(delta: Int) {
-        val label = stringResource(if (delta < 0) R.string.less else R.string.more, player.name)
-        FilledIconButton(
-            { add(delta) }, Modifier.size(48.dp).semantics { contentDescription = label },
-            colors = IconButtonDefaults.filledIconButtonColors(content.copy(alpha = 0.14f), content),
-        ) {
-            Text(if (delta < 0) "−" else "+", style = MaterialTheme.typography.headlineSmall)
-        }
-    }
-
     val shown by animateIntAsState(score, label = "score")
 
     @Composable
@@ -326,34 +344,31 @@ private fun CounterCard(
     Card(onClick, modifier.fillMaxWidth(), colors = CardDefaults.cardColors(color, content)) {
         if (grid) Column(Modifier.fillMaxWidth().heightIn(min = height).padding(10.dp, 4.dp), Arrangement.Center, Alignment.CenterHorizontally) {
             if (stacked) {
-                Name(textAlign = TextAlign.Center)
+                PlayerName(game, player, leads, textAlign = TextAlign.Center)
                 Score()
             } else Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Name(Modifier.weight(1f).padding(end = 6.dp))
+                PlayerName(game, player, leads, Modifier.weight(1f).padding(end = 6.dp))
                 Score()
             }
-            if (steps) Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) { Step(-1); Step(1) }
+            if (steps) Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) { StepButton(game, player, -1); StepButton(game, player, 1) }
             rounds()
         } else Column(Modifier.heightIn(min = height), Arrangement.Center) {
             Row(Modifier.padding(start = 20.dp, end = if (steps) 12.dp else 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Name(Modifier.weight(1f).padding(end = 8.dp))
-                if (steps) Step(-1)
+                PlayerName(game, player, leads, Modifier.weight(1f).padding(end = 8.dp))
+                if (steps) StepButton(game, player, -1)
                 Score(Modifier.widthIn(min = 64.dp))
-                if (steps) Step(1)
+                if (steps) StepButton(game, player, 1)
             }
             rounds()
         }
     }
 }
 
-/** Points of each round; a tap opens the round. The one to enter stands out, the next ones are empty. */
+/** Points of each round; a tap opens the round. The one to enter, [current], stands out, the next ones are empty. */
 @Composable
-private fun RoundBubbles(game: Game, player: Player, points: List<Map<String, Int>>, playing: Boolean, grid: Boolean, open: (Int) -> Unit) {
-    val content = textOn(playerColor(player.color))
-    // [game] includes the draft, which is still the round to enter
-    val current = if (!playing) -1 else if (game.draft != null) points.lastIndex else points.size
+private fun RoundBubbles(game: Game, player: Player, content: Color, points: List<Map<String, Int>>, current: Int, grid: Boolean, open: (Int) -> Unit) {
     val count = maxOf(points.size, current + 1, game.maxRounds() ?: 0)
-    val focused = ((if (playing) current else points.lastIndex) - 1).coerceAtLeast(0)
+    val focused = ((if (current >= 0) current else points.lastIndex) - 1).coerceAtLeast(0)
     val state = rememberLazyListState(focused)
     LaunchedEffect(focused) { state.animateScrollToItem(focused) }
     LazyRow(

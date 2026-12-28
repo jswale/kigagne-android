@@ -7,6 +7,7 @@ Compteur de points Android pour jeux de société (Kotlin, Jetpack Compose, Andr
 - Variantes propres à chaque jeu, dans les options de la partie.
 - Modèles, dés, minuteur, image à partager, export et import.
 - Français et anglais, thèmes clair et sombre.
+- Cinq styles d’affichage au choix : classique, podium, bandes de couleur, nuit, feuille de score.
 
 ## Compiler
 

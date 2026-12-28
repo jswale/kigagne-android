@@ -51,8 +51,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import java.text.DateFormat
-import java.util.Date
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -116,24 +114,22 @@ private fun HomeScreen(go: (String) -> Unit) {
         },
     ) { padding ->
         val games = Store.data.games.sortedByDescending { it.updatedAt }
+        val style = Store.data.settings.style
+        val flat = style == Style.BANDS || style == Style.SHEET
         if (games.isEmpty()) EmptyState(stringResource(R.string.no_games), Modifier.padding(padding))
         else LazyColumn(
             Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = if (flat) PaddingValues(bottom = 96.dp) else PaddingValues(16.dp, 8.dp, 16.dp, 96.dp),
+            verticalArrangement = Arrangement.spacedBy(if (flat) 0.dp else 12.dp),
         ) {
             items(games, key = { it.id }) { game ->
-                Card(onClick = { go("game/${game.id}") }) {
+                if (style != Style.CLASSIC) StyledGame(style, game, games.indexOf(game), game == games[0] && !game.isFinished(), { deleting = game }) { go("game/${game.id}") }
+                else Card(onClick = { go("game/${game.id}") }) {
                     Row(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 12.dp), Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.padding(top = 6.dp)) { GameIcon(game.mode, 52.dp) }
                         Column(Modifier.weight(1f).padding(top = 6.dp), Arrangement.spacedBy(8.dp)) {
                             Text(game.name, style = MaterialTheme.typography.titleMedium)
-                            val mode = stringResource(game.def?.title ?: R.string.g_free)
-                            val date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(game.updatedAt))
-                            Text(
-                                if (mode == game.name) date else "$mode · $date",
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            Text(gameSubtitle(game), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             val live = game.live()
                             val scores = live.scores()
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

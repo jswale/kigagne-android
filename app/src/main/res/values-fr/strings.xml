@@ -269,4 +269,22 @@
     <string name="v_brutal">Mode brutal</string>
     <string name="v_brutal_hint">Une manche peut passer sous 0, un joueur qui a sauté peut recevoir des malus, et un Flip 7 donne 15 points ou les retire à un autre joueur.</string>
     <string name="h_flip7v_brutal">Mode brutal : les malus comptent même sous 0 et pour ceux qui ont sauté. Sept cartes numéro donnent 15 points, sauf si un autre joueur les perd.</string>
+    <string name="time_up">Temps écoulé !</string>
+    <string name="silent">Silencieux (vibration seule)</string>
+    <string name="style">Style d’affichage</string>
+    <string name="style_classic">Classique</string>
+    <string name="style_classic_hint">Cartes colorées, en liste ou en grille</string>
+    <string name="style_podium">Podium</string>
+    <string name="style_podium_hint">Le meneur en grand, les autres en dessous</string>
+    <string name="style_bands">Bandes de couleur</string>
+    <string name="style_bands_hint">Plein écran, lisible de loin. Toujours sombre</string>
+    <string name="style_night">Nuit</string>
+    <string name="style_night_hint">Fond noir, anneaux jusqu’au total à atteindre. Toujours sombre</string>
+    <string name="style_sheet">Feuille de score</string>
+    <string name="style_sheet_hint">Toutes les manches dans un tableau</string>
+    <string name="level">Égalité</string>
+    <string name="points_to_win">Encore %1$d pour gagner</string>
+    <string name="ends_at">Fin de la partie à %1$d</string>
+    <string name="leads_by">Avance : %1$d</string>
+    <string name="resume_game">Reprendre la partie</string>
 </resources>
