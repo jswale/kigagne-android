@@ -320,4 +320,13 @@
     <string name="v_exact_hint">Un tour qui dépasse le total à atteindre ne compte pas.</string>
     <string name="v_double_out">Finir sur un double</string>
     <string name="v_double_out_hint">Règle officielle. Une volée qui laisse 1 est alors annulée.</string>
+    <string name="rematch">Revanche</string>
+    <string name="stats">Statistiques</string>
+    <string name="all_games">Tous les jeux</string>
+    <string name="no_stats">Aucune partie terminée pour le moment.</string>
+    <string name="stats_hint">Seules les parties terminées comptent. Un compteur libre se termine quand il atteint le total fixé dans les options de la partie. Les joueurs sont reconnus à leur nom. Une partie supprimée ne compte plus.</string>
+    <string name="stats_played">Parties : %1$d</string>
+    <string name="stats_won">Victoires : %1$d</string>
+    <string name="stats_best">Meilleur score : %1$d</string>
+    <string name="percent">%1$d %%</string>
 </resources>

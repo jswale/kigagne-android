@@ -19,6 +19,7 @@ Kigagne ne se connecte pas à Internet et ne signale donc pas les nouvelles vers
 - Compteur libre ou par manches, avec historique modifiable, annulation, ordre et couleurs des joueurs.
 - Jeux connus, avec leur calcul : Skyjo, Sushi Go!, Skull King, Wizard, Belote (et coinche), Tarot, 6 qui prend !, Flip 7, Flip 7 Vengeance, Odin, Pili Pili, Uno, Dame de pique, Yams, Mölkky, 10 000, Fléchettes 301 / 501, 7 Wonders, Rummikub.
 - Variantes propres à chaque jeu, dans les options de la partie.
+- Joueurs habituels proposés à chaque partie, revanche en un appui, statistiques par joueur et par jeu.
 - Modèles, dés, minuteur, image à partager, export et import.
 - Français et anglais, thèmes clair et sombre.
 - Cinq styles d’affichage au choix : classique, podium, bandes de couleur, nuit, feuille de score.

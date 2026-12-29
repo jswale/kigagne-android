@@ -74,6 +74,12 @@ object Store {
 
     fun game(id: String): Game? = data.games.find { it.id == id }
 
+    /** Adds a new game and returns its id. */
+    fun add(game: Game): String {
+        update { it.copy(games = it.games + game.copy(updatedAt = System.currentTimeMillis())) }
+        return game.id
+    }
+
     private fun replace(game: Game) = update { d ->
         d.copy(games = d.games.map { if (it.id == game.id) game.copy(updatedAt = System.currentTimeMillis()) else it })
     }

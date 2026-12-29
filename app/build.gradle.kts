@@ -18,8 +18,8 @@ android {
         applicationId = "fr.kigagne.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 23
-        versionName = "1.20"
+        versionCode = 24
+        versionName = "1.21"
     }
     if (keystore != null) signingConfigs.create("release") {
         storeFile = file(keystore.getProperty("storeFile"))

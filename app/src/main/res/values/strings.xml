@@ -320,4 +320,13 @@
     <string name="v_exact_hint">A turn that goes over the target does not count.</string>
     <string name="v_double_out">Finish on a double</string>
     <string name="v_double_out_hint">Official rule. A turn that leaves 1 is then cancelled.</string>
+    <string name="rematch">Rematch</string>
+    <string name="stats">Statistics</string>
+    <string name="all_games">All games</string>
+    <string name="no_stats">No finished game yet.</string>
+    <string name="stats_hint">Only finished games count. A free counter is finished when it reaches its target, set in the game options. Players are recognized by their name. A deleted game no longer counts.</string>
+    <string name="stats_played">Games: %1$d</string>
+    <string name="stats_won">Wins: %1$d</string>
+    <string name="stats_best">Best score: %1$d</string>
+    <string name="percent">%1$d%%</string>
 </resources>

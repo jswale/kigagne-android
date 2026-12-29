@@ -19,6 +19,7 @@ Kigagne does not connect to the Internet, so it cannot tell you about new versio
 - Free counter or scoring by rounds, with editable history, undo, player order and colors.
 - Known games, with their scoring: Skyjo, Sushi Go!, Skull King, Wizard, Belote (and Coinche), French tarot, 6 nimmt! / Take 5, Flip 7, Flip 7 Vengeance, Odin, Pili Pili, Uno, Hearts, Yahtzee, Mölkky, 10,000, Darts 301 / 501, 7 Wonders, Rummikub.
 - Variants specific to each game, in the game options.
+- Usual players offered in each game, one-tap rematch, statistics by player and by game.
 - Templates, dice, timer, shareable image, export and import.
 - English and French, light and dark themes.
 - Five display styles: classic, podium, color bands, night, score sheet.

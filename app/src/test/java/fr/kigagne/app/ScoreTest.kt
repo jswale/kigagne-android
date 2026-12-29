@@ -415,5 +415,37 @@ class ScoreTest {
         assertEquals("B, D", one.addPoints("D", 5, 0).namesAt(5))
     }
 
+    @Test fun rematchKeepsPlayersAndOptions() {
+        val g = game.copy(target = 40).addPoints("a", 50, 0)
+        assertTrue(g.rematch().id != g.id)
+        assertEquals(g.copy(id = "", entries = emptyList()), g.rematch().copy(id = ""))
+    }
+
+    @Test fun usualPlayersComeFromOtherGames() {
+        val old = Game(players = listOf(Player("Zoé", 1), Player("a ", 2), Player("Joueur 1", 3)), updatedAt = 1)
+        val recent = Game(players = listOf(Player("zoé", 5)), updatedAt = 2)
+        val teams = Game(mode = "belote", players = listOf(Player("Nous", 0)), updatedAt = 3)
+        val usual = game.usualPlayers(listOf(old, recent, teams, game), listOf("Joueur 1"))
+        assertEquals(listOf("zoé" to 5), usual.map { it.name to it.color })
+        assertEquals(5, game.join(usual[0]).players.last().color)
+        assertEquals(2, game.join(Player("Zoé", 1)).players.last().color) // taken by B
+    }
+
+    @Test fun statistics() {
+        val free = game.copy(name = "Rami", target = 40)
+        val won = free.addPoints("a", 50, 0)
+        val lost = free.addPoints("b", 60, 0).copy(players = listOf(Player("A ", 0, "a"), Player("B", 1, "b"), Player("C", 2, "c")))
+        val going = free.addPoints("a", 10, 0)
+        val alone = Game("Rami", players = listOf(Player("C", 0, "c")), target = 40).addPoints("c", 70, 0)
+        fun List<PlayerStats>.short() = map { listOf(it.player.key(), it.played, it.won, it.best) }
+        assertEquals(listOf(listOf("a", 2, 1, 50), listOf("b", 2, 1, 60), listOf("c", 2, 0, 70)), stats(listOf(won, lost, going, alone)).short())
+        // the lowest score is the best, and scores of different games are not compared
+        val lowest = won.copy(lowestWins = true)
+        assertEquals(listOf(listOf("b", 1, 1, 0), listOf("a", 1, 0, 50)), stats(listOf(lowest)).short())
+        assertTrue(stats(listOf(won, won.copy(name = "Autre"))).all { it.best == null })
+    }
+
+    private fun Player.key() = name.trim().lowercase()
+
     @Test fun colorsAreUnique() = assertEquals((2 until MAX_PLAYERS).toList(), game.freeColors())
 }

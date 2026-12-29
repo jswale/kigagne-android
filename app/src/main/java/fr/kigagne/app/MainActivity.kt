@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -74,6 +75,7 @@ class MainActivity : AppCompatActivity() {
 private fun Root() {
     var stack by rememberSaveable { mutableStateOf(listOf("home")) }
     val go = { screen: String -> stack = stack + screen }
+    val open = { id: String -> stack = listOf("home", "game/$id") }
     val back = { if (stack.size > 1) stack = stack.dropLast(1) }
     BackHandler(enabled = stack.size > 1) { back() }
 
@@ -85,9 +87,10 @@ private fun Root() {
     val (screen, id, index, playerId) = stack.last().split("/") + listOf("", "", "")
     val game = Store.game(id)
     when {
-        screen == "new" -> NewGameScreen(back) { stack = listOf("home", "game/$it") }
+        screen == "new" -> NewGameScreen(back, open)
         screen == "settings" -> SettingsScreen(back)
-        screen == "game" && game != null -> GameScreen(game, go, back)
+        screen == "stats" -> StatsScreen(back)
+        screen == "game" && game != null -> GameScreen(game, go, open, back)
         screen == "options" && game != null -> OptionsScreen(game, back)
         screen == "history" && game != null -> HistoryScreen(game, go, back)
         screen == "round" && game != null -> RoundScreen(game, index.toInt(), playerId, back)
@@ -101,6 +104,7 @@ private fun HomeScreen(go: (String) -> Unit) {
     Scaffold(
         topBar = {
             TopBar(stringResource(R.string.app_name)) {
+                IconButton({ go("stats") }) { Icon(painterResource(R.drawable.ic_stats), stringResource(R.string.stats)) }
                 ToolButtons()
                 IconButton({ go("settings") }) { Icon(Icons.Default.Settings, stringResource(R.string.settings)) }
             }
@@ -156,8 +160,7 @@ private fun HomeScreen(go: (String) -> Unit) {
 private fun NewGameScreen(back: () -> Unit, open: (String) -> Unit) {
     var deleting by remember { mutableStateOf<Template?>(null) }
     val create = { game: Game ->
-        Store.update { it.copy(games = it.games + game.copy(id = newId(), updatedAt = System.currentTimeMillis())) }
-        open(Store.data.games.last().id)
+        open(Store.add(game.copy(id = newId())))
     }
 
     @Composable

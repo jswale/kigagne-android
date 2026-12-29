@@ -300,6 +300,9 @@ fun Game.movePlayer(id: String, by: Int): Game {
 
 fun Game.resetScores() = copy(entries = emptyList(), rounds = emptyList(), draft = null)
 fun Game.restart() = resetScores().copy(round = 1, firstPlayerId = null)
+
+/** Another game with the same players and options, this one is kept. */
+fun Game.rematch() = restart().copy(id = newId())
 fun Game.removeAllPlayers() = restart().copy(players = emptyList())
 
 /** Undoing keeps the round being entered, unless it is another round than the one of [previous]. */

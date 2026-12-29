@@ -52,6 +52,8 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -105,7 +107,7 @@ import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun GameScreen(game: Game, go: (String) -> Unit, back: () -> Unit) {
+fun GameScreen(game: Game, go: (String) -> Unit, openGame: (String) -> Unit, back: () -> Unit) {
     val settings = Store.data.settings
     val allowed = game.def?.players
     val playing = game.isPlaying
@@ -118,6 +120,7 @@ fun GameScreen(game: Game, go: (String) -> Unit, back: () -> Unit) {
     /** Open dialog: "", its name, or "score/<player>" and "player/<player>". */
     var dialog by rememberSaveable { mutableStateOf(if (game.players.isEmpty()) "player/" else "") }
     val close = { dialog = "" }
+    val rematch = { openGame(Store.add(game.rematch())) }
 
     val finish = { g: Game -> g.copy(rounds = g.rounds + listOf(g.nextRound()), draft = null) }
     val missing = game.nextRound().let { round -> game.players.filter { p -> round.getValue(p.id).all { it == 0 } } }
@@ -139,7 +142,7 @@ fun GameScreen(game: Game, go: (String) -> Unit, back: () -> Unit) {
                         Icon(painterResource(R.drawable.ic_undo), stringResource(R.string.undo))
                     }
                     ToolButtons()
-                    GameMenu(game, { dialog = it }, go)
+                    GameMenu(game, { dialog = it }, rematch, go)
                 }
                 if (summary.isNotEmpty()) FlowRow(Modifier.padding(horizontal = 16.dp), Arrangement.spacedBy(16.dp)) {
                     summary.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -160,8 +163,8 @@ fun GameScreen(game: Game, go: (String) -> Unit, back: () -> Unit) {
                         else stringResource(R.string.need_players, allowed.first, allowed.last),
                         Modifier.weight(1f),
                     )
-                } else if (allowed != null && game.isFinished()) {
-                    Button({ dialog = "restart" }, Modifier.weight(1f)) { IconText(Icons.Default.Refresh, stringResource(R.string.restart)) }
+                } else if (game.isFinished() && !game.countRounds) { // a free game can go on, with its round counter
+                    Button(rematch, Modifier.weight(1f)) { IconText(Icons.Default.Refresh, stringResource(R.string.rematch)) }
                 } else if (allowed != null) {
                     val max = game.maxRounds()
                     val byPlayer = game.def?.byPlayer == true
@@ -298,7 +301,7 @@ private fun WinnerCard(game: Game, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun GameMenu(game: Game, open: (String) -> Unit, go: (String) -> Unit) {
+private fun GameMenu(game: Game, open: (String) -> Unit, rematch: () -> Unit, go: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
     IconButton({ expanded = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.menu)) }
@@ -319,6 +322,7 @@ private fun GameMenu(game: Game, open: (String) -> Unit, go: (String) -> Unit) {
             Store.settings { it.copy(grid = !grid) }
         }
         HorizontalDivider()
+        Item(R.string.rematch, rememberVectorPainter(Icons.Default.Add), hasPlayers, rematch)
         Item(R.string.restart, rememberVectorPainter(Icons.Default.Refresh)) { open("restart") }
         Item(R.string.reset, painterResource(R.drawable.ic_zero), hasPlayers) { open("reset") }
         Item(R.string.remove_all, rememberVectorPainter(Icons.Default.Delete), hasPlayers) { open("clear") }
@@ -436,7 +440,11 @@ private fun PlayerDialog(game: Game, player: Player?, close: () -> Unit) {
     val color = if (picked in colors) picked else colors.firstOrNull() ?: return close()
     val defaultName = stringResource(if (game.mode == "belote") R.string.team_n else R.string.player_n, game.players.size + 1)
     val focus = remember { FocusRequester() }
-    if (player == null) LaunchedEffect(Unit) { focus.requestFocus() }
+    val unnamed = (1..MAX_PLAYERS).flatMap { listOf(stringResource(R.string.player_n, it), stringResource(R.string.team_n, it)) }
+    val usual = if (player != null) emptyList() else remember(Store.data.games, game) { game.usualPlayers(Store.data.games, unnamed) }
+    // the keyboard would hide the usual players
+    if (player == null) LaunchedEffect(Unit) { if (usual.isEmpty()) focus.requestFocus() }
+    val full = game.players.size + 1 >= (game.def?.players?.last ?: MAX_PLAYERS)
 
     val save = { next: Boolean ->
         val finalName = name.trim().ifEmpty { player?.name ?: defaultName }
@@ -445,13 +453,24 @@ private fun PlayerDialog(game: Game, player: Player?, close: () -> Unit) {
             else g.copy(players = g.players.map { if (it.id == player.id) it.copy(name = finalName, color = color) else it })
         }
         name = ""
-        if (!next || game.players.size + 1 >= (game.def?.players?.last ?: MAX_PLAYERS)) close()
+        if (!next || full) close()
     }
     AlertDialog(
         onDismissRequest = close,
         title = { Text(stringResource(if (player == null) R.string.add_player else R.string.edit_player)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp)) {
+                val matching = usual.filter { it.name.contains(name.trim(), ignoreCase = true) }.take(12)
+                if (matching.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    matching.forEach { p ->
+                        val color = playerColor(p.color)
+                        AssistChip(
+                            { Store.edit(game.id) { it.join(p) }; name = ""; if (full) close() },
+                            { Text(p.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            colors = AssistChipDefaults.assistChipColors(color, textOn(color)), border = null,
+                        )
+                    }
+                }
                 OutlinedTextField(
                     name, { name = it.take(30) }, Modifier.fillMaxWidth().focusRequester(focus), singleLine = true,
                     label = { Text(stringResource(R.string.name)) }, placeholder = { Text(player?.name ?: defaultName) },
