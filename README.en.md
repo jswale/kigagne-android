@@ -37,6 +37,7 @@ Android SDK 36 and Java 17 or 21. `local.properties` holds the SDK path and is e
 
 - `gradlew.bat testDebugUnitTest`: score calculation tests
 - `gradlew.bat assembleRelease`: APK in `app/build/outputs/apk/release/`
+- `scripts/`: PowerShell scripts to test, build, install and publish (Windows, in French)
 
 To sign the release build, create `keystore.properties` at the project root (excluded from Git):
 
